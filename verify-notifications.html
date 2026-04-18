@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>通知系统验证</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes ping {
+        75%,
+        100% {
+          transform: scale(2);
+          opacity: 0;
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .animate-ping {
+        animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+      .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      .bg-blue-light-5 {
+        background-color: rgba(87, 80, 241, 0.05);
+      }
+      .bg-blue-light-10 {
+        background-color: rgba(87, 80, 241, 0.1);
+      }
+      .bg-dark-2 {
+        background-color: #1a1a2e;
+      }
+      .bg-dark-3 {
+        background-color: #16213e;
+      }
+      .bg-dark-4 {
+        background-color: #0f3460;
+      }
+      .bg-gray-2 {
+        background-color: #f3f4f6;
+      }
+      .bg-gray-3 {
+        background-color: #e5e7eb;
+      }
+      .bg-gray-dark {
+        background-color: #1a1a2e;
+      }
+      .bg-primary {
+        background-color: #5750f1;
+      }
+      .bg-red-light {
+        background-color: #ef4444;
+      }
+      .border-dark-3 {
+        border-color: #16213e;
+      }
+      .border-stroke {
+        border-color: #e5e7eb;
+      }
+      .border-stroke-dark {
+        border-color: #16213e;
+      }
+      .border-primary {
+        border-color: #5750f1;
+      }
+      .border-red-light {
+        border-color: #ef4444;
+      }
+      .ring-2 {
+        box-shadow: 0 0 0 2px rgba(243, 244, 246, 1);
+      }
+      .ring-gray-2 {
+        --tw-ring-color: #f3f4f6;
+      }
+      .ring-dark-3 {
+        --tw-ring-color: #16213e;
+      }
+      .text-dark {
+        color: #1f2937;
+      }
+      .text-dark-5 {
+        color: #6b7280;
+      }
+      .text-dark-6 {
+        color: #9ca3af;
+      }
+      .text-dark-7 {
+        color: #d1d5db;
+      }
+      .text-gray-3 {
+        color: #d1d5db;
+      }
+      .text-gray-4 {
+        color: #9ca3af;
+      }
+      .text-primary {
+        color: #5750f1;
+      }
+      .text-red-light {
+        color: #ef4444;
+      }
+      .text-white {
+        color: #ffffff;
+      }
+      .text-dark-5 {
+        color: #6b7280;
+      }
+      .text-dark-6 {
+        color: #9ca3af;
+      }
+      .hover\:bg-primary\/90:hover {
+        background-color: rgba(87, 80, 241, 0.9);
+      }
+      .hover\:bg-primary\/10:hover {
+        background-color: rgba(87, 80, 241, 0.1);
+      }
+      .hover\:bg-red-light\/10:hover {
+        background-color: rgba(239, 68, 68, 0.1);
+      }
+      .hover\:bg-gray-2:hover {
+        background-color: #f3f4f6;
+      }
+      .hover\:bg-gray-3:hover {
+        background-color: #e5e7eb;
+      }
+      .hover\:bg-dark-2:hover {
+        background-color: #1a1a2e;
+      }
+      .hover\:bg-dark-3:hover {
+        background-color: #16213e;
+      }
+      .hover\:bg-dark-4:hover {
+        background-color: #0f3460;
+      }
+      .hover\:bg-blue-light-5:hover {
+        background-color: rgba(87, 80, 241, 0.05);
+      }
+      .hover\:bg-blue-light-10:hover {
+        background-color: rgba(87, 80, 241, 0.1);
+      }
+      .hover\:text-primary:hover {
+        color: #5750f1;
+      }
+      .hover\:text-primary\/80:hover {
+        color: rgba(87, 80, 241, 0.8);
+      }
+      .hover\:text-dark-6:hover {
+        color: #9ca3af;
+      }
+      .hover\:text-dark-7:hover {
+        color: #d1d5db;
+      }
+      .active\:scale-95:active {
+        transform: scale(0.95);
+      }
+      .dark .dark\:bg-dark-2 {
+        background-color: #1a1a2e;
+      }
+      .dark .dark\:bg-dark-3 {
+        background-color: #16213e;
+      }
+      .dark .dark\:bg-gray-dark {
+        background-color: #1a1a2e;
+      }
+      .dark .dark\:border-dark-3 {
+        border-color: #16213e;
+      }
+      .dark .dark\:border-stroke-dark {
+        border-color: #16213e;
+      }
+      .dark .dark\:text-dark-5 {
+        color: #6b7280;
+      }
+      .dark .dark\:text-dark-6 {
+        color: #9ca3af;
+      }
+      .dark .dark\:text-white {
+        color: #ffffff;
+      }
+      .dark .dark\:text-gray-3 {
+        color: #d1d5db;
+      }
+      .dark .dark\:hover\:bg-dark-3:hover {
+        background-color: #16213e;
+      }
+      .dark .dark\:hover\:bg-dark-4:hover {
+        background-color: #0f3460;
+      }
+      .dark .dark\:hover\:text-dark-7:hover {
+        color: #d1d5db;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-2">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const {
+        useState,
+        useReducer,
+        useEffect,
+        useContext,
+        createContext,
+        useCallback,
+      } = React;
+
+      // ============================================
+      // 类型定义（模拟）
+      // ============================================
+      const NotificationType = {
+        SYSTEM: "system",
+        MESSAGE: "message",
+        TASK: "task",
+        PAYMENT: "payment",
+      };
+      const NotificationStatus = { UNREAD: "unread", READ: "read" };
+
+      // ============================================
+      // 模拟数据服务
+      // ============================================
+      let mockNotifications = [
+        {
+          id: "1",
+          type: "system",
+          title: "Piter Joined the Team!",
+          subTitle: "Congratulate him",
+          image: "https://i.pravatar.cc/100?img=15",
+          status: "unread",
+          createdAt: new Date(Date.now() - 1000 * 60 * 5),
+        },
+        {
+          id: "2",
+          type: "message",
+          title: "New message",
+          subTitle: "Devid sent a new message",
+          image: "https://i.pravatar.cc/100?img=3",
+          status: "unread",
+          createdAt: new Date(Date.now() - 1000 * 60 * 15),
+        },
+        {
+          id: "3",
+          type: "payment",
+          title: "New Payment received",
+          subTitle: "Check your earnings",
+          image: "https://i.pravatar.cc/100?img=26",
+          status: "unread",
+          createdAt: new Date(Date.now() - 1000 * 60 * 30),
+        },
+        {
+          id: "4",
+          type: "task",
+          title: "Jolly completed tasks",
+          subTitle: "Assign new task",
+          image: "https://i.pravatar.cc/100?img=28",
+          status: "read",
+          createdAt: new Date(Date.now() - 1000 * 60 * 60),
+          readAt: new Date(Date.now() - 1000 * 60 * 30),
+        },
+        {
+          id: "5",
+          type: "system",
+          title: "Roman Joined the Team!",
+          subTitle: "Congratulate him",
+          image: "https://i.pravatar.cc/100?img=27",
+          status: "read",
+          createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2),
+          readAt: new Date(Date.now() - 1000 * 60 * 60),
+        },
+      ];
+
+      let shouldFail = false;
+      let delay = 1000;
+
+      const NotificationService = {
+        setShouldFail: (value) => {
+          shouldFail = value;
+        },
+        setDelay: (ms) => {
+          delay = ms;
+        },
+        wait: async () => new Promise((resolve) => setTimeout(resolve, delay)),
+
+        async getNotifications() {
+          await this.wait();
+          if (shouldFail)
+            throw new Error("Failed to fetch notifications. Please try again.");
+          return [...mockNotifications];
+        },
+
+        async markAsRead(id) {
+          await this.wait();
+          if (shouldFail) throw new Error("Failed to mark as read.");
+          const notification = mockNotifications.find((n) => n.id === id);
+          if (notification) {
+            notification.status = "read";
+            notification.readAt = new Date();
+            return { ...notification };
+          }
+          throw new Error("Notification not found.");
+        },
+
+        async markAllAsRead() {
+          await this.wait();
+          if (shouldFail) throw new Error("Failed to mark all as read.");
+          mockNotifications.forEach((n) => {
+            if (n.status === "unread") {
+              n.status = "read";
+              n.readAt = new Date();
+            }
+          });
+          return [...mockNotifications];
+        },
+
+        async deleteNotification(id) {
+          await this.wait();
+          if (shouldFail) throw new Error("Failed to delete notification.");
+          const index = mockNotifications.findIndex((n) => n.id === id);
+          if (index > -1) mockNotifications.splice(index, 1);
+        },
+
+        async clearAll() {
+          await this.wait();
+          if (shouldFail) throw new Error("Failed to clear all notifications.");
+          mockNotifications.length = 0;
+        },
+      };
+
+      // ============================================
+      // 工具函数
+      // ============================================
+      function formatMessageTime(timestamp) {
+        const messageDate =
+          timestamp instanceof Date ? timestamp : new Date(timestamp);
+        const now = new Date();
+        const diffInMinutes = Math.floor(
+          (now.getTime() - messageDate.getTime()) / (60 * 1000),
+        );
+        const diffInHours = Math.floor(diffInMinutes / 60);
+        const diffInDays = Math.floor(diffInHours / 24);
+
+        if (diffInDays === 0) {
+          if (diffInMinutes < 60)
+            return diffInMinutes === 0 ? "just now" : `${diffInMinutes}m`;
+          return messageDate.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          });
+        }
+        if (diffInDays < 7)
+          return messageDate.toLocaleDateString("en-US", { weekday: "long" });
+        if (messageDate.getFullYear() === now.getFullYear()) {
+          return messageDate.toLocaleDateString("en-US", {
+            day: "numeric",
+            month: "short",
+          });
+        }
+        return messageDate.toLocaleDateString("en-US", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function cn(...classes) {
+        return classes.filter(Boolean).join(" ");
+      }
+
+      // ============================================
+      // 通知上下文
+      // ============================================
+      const initialState = {
+        notifications: [],
+        loading: true,
+        error: null,
+        filter: "all",
+      };
+
+      function notificationReducer(state, action) {
+        switch (action.type) {
+          case "FETCH_START":
+            return { ...state, loading: true, error: null };
+          case "FETCH_SUCCESS":
+            return {
+              ...state,
+              loading: false,
+              error: null,
+              notifications: action.payload,
+            };
+          case "FETCH_ERROR":
+            return { ...state, loading: false, error: action.payload };
+          case "MARK_AS_READ":
+            return {
+              ...state,
+              notifications: state.notifications.map((n) =>
+                n.id === action.payload
+                  ? { ...n, status: "read", readAt: new Date() }
+                  : n,
+              ),
+            };
+          case "MARK_ALL_AS_READ":
+            return {
+              ...state,
+              notifications: state.notifications.map((n) =>
+                n.status === "unread"
+                  ? { ...n, status: "read", readAt: new Date() }
+                  : n,
+              ),
+            };
+          case "DELETE_NOTIFICATION":
+            return {
+              ...state,
+              notifications: state.notifications.filter(
+                (n) => n.id !== action.payload,
+              ),
+            };
+          case "CLEAR_ALL":
+            return { ...state, notifications: [] };
+          case "SET_FILTER":
+            return { ...state, filter: action.payload };
+          case "RETRY":
+            return { ...state, loading: true, error: null };
+          default:
+            return state;
+        }
+      }
+
+      const NotificationContext = createContext(null);
+
+      function NotificationProvider({ children }) {
+        const [state, dispatch] = useReducer(notificationReducer, initialState);
+        const unreadCount = state.notifications.filter(
+          (n) => n.status === "unread",
+        ).length;
+
+        const fetchNotifications = useCallback(async () => {
+          dispatch({ type: "FETCH_START" });
+          try {
+            const notifications = await NotificationService.getNotifications();
+            dispatch({ type: "FETCH_SUCCESS", payload: notifications });
+          } catch (error) {
+            dispatch({
+              type: "FETCH_ERROR",
+              payload:
+                error instanceof Error
+                  ? error.message
+                  : "Failed to fetch notifications",
+            });
+          }
+        }, []);
+
+        const markAsRead = useCallback(async (id) => {
+          try {
+            await NotificationService.markAsRead(id);
+            dispatch({ type: "MARK_AS_READ", payload: id });
+          } catch (error) {
+            console.error("Failed to mark as read:", error);
+          }
+        }, []);
+
+        const markAllAsRead = useCallback(async () => {
+          try {
+            await NotificationService.markAllAsRead();
+            dispatch({ type: "MARK_ALL_AS_READ" });
+          } catch (error) {
+            console.error("Failed to mark all as read:", error);
+          }
+        }, []);
+
+        const deleteNotification = useCallback(async (id) => {
+          try {
+            await NotificationService.deleteNotification(id);
+            dispatch({ type: "DELETE_NOTIFICATION", payload: id });
+          } catch (error) {
+            console.error("Failed to delete notification:", error);
+          }
+        }, []);
+
+        const clearAll = useCallback(async () => {
+          try {
+            await NotificationService.clearAll();
+            dispatch({ type: "CLEAR_ALL" });
+          } catch (error) {
+            console.error("Failed to clear all notifications:", error);
+          }
+        }, []);
+
+        const setFilter = useCallback((filter) => {
+          dispatch({ type: "SET_FILTER", payload: filter });
+        }, []);
+
+        const retry = useCallback(async () => {
+          dispatch({ type: "RETRY" });
+          await fetchNotifications();
+        }, [fetchNotifications]);
+
+        useEffect(() => {
+          fetchNotifications();
+        }, [fetchNotifications]);
+
+        return (
+          <NotificationContext.Provider
+            value={{
+              ...state,
+              fetchNotifications,
+              markAsRead,
+              markAllAsRead,
+              deleteNotification,
+              clearAll,
+              setFilter,
+              retry,
+              unreadCount,
+            }}
+          >
+            {children}
+          </NotificationContext.Provider>
+        );
+      }
+
+      function useNotificationContext() {
+        const context = useContext(NotificationContext);
+        if (!context)
+          throw new Error(
+            "useNotificationContext must be used within a NotificationProvider",
+          );
+        return context;
+      }
+
+      // ============================================
+      // 图标组件
+      // ============================================
+      function BellIcon(props) {
+        return (
+          <svg
+            width={20}
+            height={20}
+            viewBox="0 0 20 20"
+            fill="none"
+            {...props}
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M10 1.042A6.458 6.458 0 003.542 7.5v.587c0 .58-.172 1.148-.495 1.631l-.957 1.436a2.934 2.934 0 001.67 4.459c.63.171 1.264.316 1.903.435l.002.005c.64 1.71 2.353 2.905 4.335 2.905 1.982 0 3.694-1.196 4.335-2.905l.002-.005a23.736 23.736 0 001.903-.435 2.934 2.934 0 001.67-4.459l-.958-1.436a2.941 2.941 0 01-.494-1.631V7.5A6.458 6.458 0 0010 1.042zm2.813 15.239a23.71 23.71 0 01-5.627 0c.593.85 1.623 1.427 2.814 1.427 1.19 0 2.221-.576 2.813-1.427zM4.792 7.5a5.208 5.208 0 1110.416 0v.587c0 .827.245 1.636.704 2.325l.957 1.435c.638.957.151 2.257-.958 2.56a22.467 22.467 0 01-11.822 0 1.684 1.684 0 01-.959-2.56l.958-1.435a4.192 4.192 0 00.704-2.325V7.5z"
+              fill="currentColor"
+            />
+          </svg>
+        );
+      }
+
+      function CheckIcon(props) {
+        return (
+          <svg
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        );
+      }
+
+      function TrashIcon(props) {
+        return (
+          <svg
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+          >
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+        );
+      }
+
+      function RefreshIcon(props) {
+        return (
+          <svg
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+          >
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+        );
+      }
+
+      function EmptyIcon(props) {
+        return (
+          <svg
+            width={64}
+            height={64}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+          >
+            <circle cx={12} cy={12} r={10} />
+            <line x1={15} y1={9} x2={9} y2={15} />
+            <line x1={9} y1={9} x2={15} y2={15} />
+          </svg>
+        );
+      }
+
+      function ErrorIcon(props) {
+        return (
+          <svg
+            width={64}
+            height={64}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+          >
+            <circle cx={12} cy={12} r={10} />
+            <line x1={12} y1={8} x2={12} y2={12} />
+            <line x1={12} y1={16} x2={12.01} y2={16} />
+          </svg>
+        );
+      }
+
+      function Skeleton({ className, ...props }) {
+        return (
+          <div
+            className={cn(
+              "animate-pulse rounded-md bg-gray-2 dark:bg-dark-2",
+              className,
+            )}
+            {...props}
+          />
+        );
+      }
+
+      // ============================================
+      // 通知下拉组件
+      // ============================================
+      function NotificationDropdown({ onOpenNotifications }) {
+        const [isOpen, setIsOpen] = useState(false);
+        const {
+          notifications,
+          loading,
+          error,
+          unreadCount,
+          markAsRead,
+          markAllAsRead,
+          deleteNotification,
+          retry,
+        } = useNotificationContext();
+        const filteredNotifications = notifications.slice(0, 5);
+
+        const handleMarkAsRead = async (e, id) => {
+          e.preventDefault();
+          e.stopPropagation();
+          await markAsRead(id);
+        };
+
+        const handleDelete = async (e, id) => {
+          e.preventDefault();
+          e.stopPropagation();
+          await deleteNotification(id);
+        };
+
+        const handleMarkAllAsRead = async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          await markAllAsRead();
+        };
+
+        const handleRetry = async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          await retry();
+        };
+
+        return (
+          <div className="relative">
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="grid size-12 place-items-center rounded-full border bg-gray-2 text-dark outline-none hover:text-primary focus-visible:border-primary focus-visible:text-primary"
+              aria-label="View Notifications"
+            >
+              <span className="relative">
+                <BellIcon />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 z-1 flex min-w-[18px] items-center justify-center rounded-full bg-red-light px-1 text-xs font-medium text-white ring-2 ring-gray-2">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                    <span className="absolute inset-0 -z-1 animate-ping rounded-full bg-red-light opacity-75" />
+                  </span>
+                )}
+              </span>
+            </button>
+
+            {isOpen && (
+              <div className="absolute right-0 top-16 z-50 min-w-[20rem] rounded-lg border border-stroke bg-white shadow-md">
+                <div className="flex items-center justify-between border-b border-stroke px-3.5 py-3">
+                  <span className="text-lg font-medium text-dark">
+                    Notifications
+                  </span>
+                  {unreadCount > 0 && (
+                    <span className="rounded-md bg-primary px-[9px] py-0.5 text-xs font-medium text-white">
+                      {unreadCount} new
+                    </span>
+                  )}
+                </div>
+
+                <div className="max-h-[23rem] overflow-y-auto">
+                  {loading ? (
+                    <div className="space-y-1.5 px-3.5 py-3">
+                      {[1, 2, 3].map((i) => (
+                        <div
+                          key={i}
+                          className="flex items-center gap-4 rounded-lg px-2 py-1.5"
+                        >
+                          <Skeleton className="size-14 rounded-full" />
+                          <div className="flex-1 space-y-2">
+                            <Skeleton className="h-4 w-3/4" />
+                            <Skeleton className="h-3 w-1/2" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : error ? (
+                    <div className="flex flex-col items-center justify-center px-3.5 py-8 text-center">
+                      <ErrorIcon className="mb-3 size-12 text-red-light" />
+                      <p className="mb-2 text-sm font-medium text-dark-5">
+                        {error}
+                      </p>
+                      <button
+                        onClick={handleRetry}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+                      >
+                        <RefreshIcon className="size-4" /> Retry
+                      </button>
+                    </div>
+                  ) : filteredNotifications.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center px-3.5 py-8 text-center">
+                      <EmptyIcon className="mb-3 size-12 text-gray-4" />
+                      <p className="text-sm font-medium text-dark-5">
+                        No notifications yet
+                      </p>
+                    </div>
+                  ) : (
+                    <ul className="space-y-1.5 px-3.5 py-3">
+                      {filteredNotifications.map((item) => (
+                        <DropdownNotificationItem
+                          key={item.id}
+                          notification={item}
+                          onMarkAsRead={(e) => handleMarkAsRead(e, item.id)}
+                          onDelete={(e) => handleDelete(e, item.id)}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="border-t border-stroke px-3.5 py-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    {unreadCount > 0 && (
+                      <button
+                        onClick={handleMarkAllAsRead}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+                      >
+                        <CheckIcon className="size-4" /> Mark all as read
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        setIsOpen(false);
+                        onOpenNotifications();
+                      }}
+                      className="block rounded-lg border border-primary p-2 text-center text-sm font-medium tracking-wide text-primary outline-none transition-colors hover:bg-blue-light-5"
+                    >
+                      See all notifications
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      function DropdownNotificationItem({
+        notification,
+        onMarkAsRead,
+        onDelete,
+      }) {
+        const [showActions, setShowActions] = useState(false);
+        const isUnread = notification.status === "unread";
+
+        return (
+          <li
+            key={notification.id}
+            onMouseEnter={() => setShowActions(true)}
+            onMouseLeave={() => setShowActions(false)}
+            className="list-none"
+          >
+            <div
+              className={cn(
+                "flex items-center gap-4 rounded-lg px-2 py-1.5 outline-none transition-colors",
+                isUnread
+                  ? "hover:bg-blue-light-10 bg-blue-light-5"
+                  : "hover:bg-gray-2",
+              )}
+            >
+              <div className="relative shrink-0">
+                <img
+                  src={notification.image}
+                  className="size-14 rounded-full object-cover"
+                  alt="User"
+                />
+                {isUnread && (
+                  <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-primary" />
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <strong
+                  className={cn(
+                    "block truncate text-sm",
+                    isUnread
+                      ? "font-semibold text-dark"
+                      : "font-medium text-dark-5",
+                  )}
+                >
+                  {notification.title}
+                </strong>
+                <span className="truncate text-sm font-medium text-dark-5">
+                  {notification.subTitle}
+                </span>
+                <span className="mt-0.5 block text-xs text-gray-4">
+                  {formatMessageTime(notification.createdAt)}
+                </span>
+              </div>
+
+              <div
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5",
+                  "sm:opacity-0 sm:transition-opacity",
+                  showActions ? "sm:opacity-100" : "sm:opacity-0",
+                )}
+              >
+                {isUnread && (
+                  <button
+                    onClick={onMarkAsRead}
+                    className="rounded-full p-2 transition-colors hover:bg-gray-2 active:scale-95"
+                    aria-label="Mark as read"
+                  >
+                    <CheckIcon className="size-5 text-primary" />
+                  </button>
+                )}
+                <button
+                  onClick={onDelete}
+                  className="rounded-full p-2 transition-colors hover:bg-gray-2 active:scale-95"
+                  aria-label="Delete"
+                >
+                  <TrashIcon className="size-5 text-red-light" />
+                </button>
+              </div>
+            </div>
+          </li>
+        );
+      }
+
+      // ============================================
+      // 通知中心页面
+      // ============================================
+      function NotificationsPage() {
+        const {
+          notifications,
+          loading,
+          error,
+          filter,
+          unreadCount,
+          markAsRead,
+          markAllAsRead,
+          deleteNotification,
+          clearAll,
+          setFilter,
+          retry,
+        } = useNotificationContext();
+        const [activeFilter, setActiveFilter] = useState(filter || "all");
+
+        const filteredNotifications = notifications.filter((n) => {
+          if (activeFilter === "unread") return n.status === "unread";
+          if (activeFilter === "read") return n.status === "read";
+          return true;
+        });
+
+        const handleFilterChange = (newFilter) => {
+          setActiveFilter(newFilter);
+          setFilter(newFilter);
+        };
+
+        const handleMarkAsRead = async (id) => await markAsRead(id);
+        const handleDelete = async (id) => await deleteNotification(id);
+        const handleMarkAllAsRead = async () => await markAllAsRead();
+        const handleClearAll = async () => await clearAll();
+        const handleRetry = async () => await retry();
+
+        return (
+          <div className="mx-auto w-full max-w-[970px]">
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-[26px] font-bold leading-[30px] text-dark">
+                Notifications
+              </h2>
+              <nav>
+                <ol className="flex items-center gap-2">
+                  <li>
+                    <span className="font-medium">Dashboard /</span>
+                  </li>
+                  <li className="font-medium text-primary">Notifications</li>
+                </ol>
+              </nav>
+            </div>
+
+            <div className="rounded-[10px] bg-white shadow-1">
+              <div className="border-b border-stroke px-6 py-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => handleFilterChange("all")}
+                      className={cn(
+                        "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                        activeFilter === "all"
+                          ? "bg-primary text-white"
+                          : "bg-gray-2 text-dark-5 hover:bg-gray-3",
+                      )}
+                    >
+                      All{" "}
+                      <span className="ml-1.5 rounded-full bg-white/20 px-2 py-0.5 text-xs">
+                        {notifications.length}
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => handleFilterChange("unread")}
+                      className={cn(
+                        "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                        activeFilter === "unread"
+                          ? "bg-primary text-white"
+                          : "bg-gray-2 text-dark-5 hover:bg-gray-3",
+                      )}
+                    >
+                      Unread{" "}
+                      {unreadCount > 0 && (
+                        <span className="ml-1.5 rounded-full bg-white/20 px-2 py-0.5 text-xs">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      onClick={() => handleFilterChange("read")}
+                      className={cn(
+                        "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                        activeFilter === "read"
+                          ? "bg-primary text-white"
+                          : "bg-gray-2 text-dark-5 hover:bg-gray-3",
+                      )}
+                    >
+                      Read{" "}
+                      <span className="ml-1.5 rounded-full bg-white/20 px-2 py-0.5 text-xs">
+                        {notifications.length - unreadCount}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {unreadCount > 0 && (
+                      <button
+                        onClick={handleMarkAllAsRead}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+                      >
+                        <CheckIcon className="size-4" /> Mark all as read
+                      </button>
+                    )}
+                    {notifications.length > 0 && (
+                      <button
+                        onClick={handleClearAll}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-light px-4 py-2 text-sm font-medium text-red-light transition-colors hover:bg-red-light/10"
+                      >
+                        <TrashIcon className="size-4" /> Clear all
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="divide-y divide-stroke">
+                {loading ? (
+                  <div className="space-y-0">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-4 px-6 py-4"
+                      >
+                        <Skeleton className="size-14 rounded-full" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton className="h-4 w-3/4" />
+                          <Skeleton className="h-3 w-1/2" />
+                          <Skeleton className="h-3 w-1/4" />
+                        </div>
+                        <div className="flex gap-2">
+                          <Skeleton className="size-8 rounded-full" />
+                          <Skeleton className="size-8 rounded-full" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : error ? (
+                  <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                    <ErrorIcon className="mb-4 size-16 text-red-light" />
+                    <h3 className="mb-2 text-lg font-semibold text-dark">
+                      Failed to load notifications
+                    </h3>
+                    <p className="mb-4 text-sm font-medium text-dark-5">
+                      {error}
+                    </p>
+                    <button
+                      onClick={handleRetry}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
+                    >
+                      <RefreshIcon className="size-4" /> Retry
+                    </button>
+                  </div>
+                ) : filteredNotifications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                    <EmptyIcon className="mb-4 size-16 text-gray-4" />
+                    <h3 className="mb-2 text-lg font-semibold text-dark">
+                      {activeFilter === "unread"
+                        ? "No unread notifications"
+                        : activeFilter === "read"
+                          ? "No read notifications"
+                          : "No notifications yet"}
+                    </h3>
+                    <p className="text-sm font-medium text-dark-5">
+                      {activeFilter !== "all"
+                        ? "Try switching to a different filter"
+                        : "You'll see notifications here when you receive them"}
+                    </p>
+                  </div>
+                ) : (
+                  filteredNotifications.map((notification) => (
+                    <PageNotificationItem
+                      key={notification.id}
+                      notification={notification}
+                      onMarkAsRead={() => handleMarkAsRead(notification.id)}
+                      onDelete={() => handleDelete(notification.id)}
+                    />
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function PageNotificationItem({ notification, onMarkAsRead, onDelete }) {
+        const [showActions, setShowActions] = useState(false);
+        const isUnread = notification.status === "unread";
+
+        return (
+          <div
+            onMouseEnter={() => setShowActions(true)}
+            onMouseLeave={() => setShowActions(false)}
+            className={cn(
+              "flex items-center gap-4 px-6 py-4 transition-colors",
+              isUnread ? "bg-blue-light-5" : "hover:bg-gray-2",
+            )}
+          >
+            <div className="relative shrink-0">
+              <img
+                src={notification.image}
+                className="size-14 rounded-full object-cover"
+                alt="User"
+              />
+              {isUnread && (
+                <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-primary" />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <strong
+                className={cn(
+                  "block text-sm",
+                  isUnread
+                    ? "font-semibold text-dark"
+                    : "font-medium text-dark-5",
+                )}
+              >
+                {notification.title}
+              </strong>
+              <p className="truncate text-sm font-medium text-dark-5">
+                {notification.subTitle}
+              </p>
+              <span className="mt-1 block text-xs text-gray-4">
+                {formatMessageTime(notification.createdAt)}
+              </span>
+            </div>
+
+            <div
+              className={cn(
+                "flex shrink-0 items-center gap-2",
+                "sm:opacity-0 sm:transition-opacity",
+                showActions ? "sm:opacity-100" : "sm:opacity-0",
+              )}
+            >
+              {isUnread && (
+                <button
+                  onClick={onMarkAsRead}
+                  className="rounded-full p-2.5 transition-colors hover:bg-gray-2 active:scale-95"
+                  aria-label="Mark as read"
+                >
+                  <CheckIcon className="size-5 text-primary" />
+                </button>
+              )}
+              <button
+                onClick={onDelete}
+                className="rounded-full p-2.5 transition-colors hover:bg-gray-2 active:scale-95"
+                aria-label="Delete"
+              >
+                <TrashIcon className="size-5 text-red-light" />
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // ============================================
+      // 测试控制面板
+      // ============================================
+      function TestControls() {
+        const [localDelay, setLocalDelay] = useState(1000);
+
+        const handleToggleFail = () => {
+          const newFail = !shouldFail;
+          NotificationService.setShouldFail(newFail);
+          alert(
+            newFail
+              ? "已开启失败模式：下次请求将失败"
+              : "已关闭失败模式：请求将正常工作",
+          );
+        };
+
+        const handleChangeDelay = (e) => {
+          const ms = parseInt(e.target.value);
+          setLocalDelay(ms);
+          NotificationService.setDelay(ms);
+        };
+
+        const handleResetData = () => {
+          mockNotifications = [
+            {
+              id: "1",
+              type: "system",
+              title: "Piter Joined the Team!",
+              subTitle: "Congratulate him",
+              image: "https://i.pravatar.cc/100?img=15",
+              status: "unread",
+              createdAt: new Date(Date.now() - 1000 * 60 * 5),
+            },
+            {
+              id: "2",
+              type: "message",
+              title: "New message",
+              subTitle: "Devid sent a new message",
+              image: "https://i.pravatar.cc/100?img=3",
+              status: "unread",
+              createdAt: new Date(Date.now() - 1000 * 60 * 15),
+            },
+            {
+              id: "3",
+              type: "payment",
+              title: "New Payment received",
+              subTitle: "Check your earnings",
+              image: "https://i.pravatar.cc/100?img=26",
+              status: "unread",
+              createdAt: new Date(Date.now() - 1000 * 60 * 30),
+            },
+            {
+              id: "4",
+              type: "task",
+              title: "Jolly completed tasks",
+              subTitle: "Assign new task",
+              image: "https://i.pravatar.cc/100?img=28",
+              status: "read",
+              createdAt: new Date(Date.now() - 1000 * 60 * 60),
+              readAt: new Date(Date.now() - 1000 * 60 * 30),
+            },
+            {
+              id: "5",
+              type: "system",
+              title: "Roman Joined the Team!",
+              subTitle: "Congratulate him",
+              image: "https://i.pravatar.cc/100?img=27",
+              status: "read",
+              createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2),
+              readAt: new Date(Date.now() - 1000 * 60 * 60),
+            },
+          ];
+          alert("数据已重置！刷新页面生效。");
+          window.location.reload();
+        };
+
+        return (
+          <div className="fixed bottom-4 right-4 z-50 max-w-xs rounded-lg border border-stroke bg-white p-4 shadow-lg">
+            <h3 className="mb-3 font-bold text-dark">测试控制面板</h3>
+
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-dark-5">
+                  API 延迟 (ms)
+                </label>
+                <select
+                  value={localDelay}
+                  onChange={handleChangeDelay}
+                  className="w-full rounded border border-stroke px-2 py-1 text-sm"
+                >
+                  <option value={0}>0ms (立即)</option>
+                  <option value={500}>500ms</option>
+                  <option value={1000}>1000ms</option>
+                  <option value={2000}>2000ms</option>
+                  <option value={3000}>3000ms</option>
+                </select>
+              </div>
+
+              <button
+                onClick={handleToggleFail}
+                className="w-full rounded bg-red-light px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-opacity-90"
+              >
+                切换失败模式 (当前: {shouldFail ? "开启" : "关闭"})
+              </button>
+
+              <button
+                onClick={handleResetData}
+                className="w-full rounded bg-primary px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-opacity-90"
+              >
+                重置所有数据
+              </button>
+            </div>
+
+            <div className="mt-3 border-t border-stroke pt-3">
+              <p className="text-xs text-gray-4">
+                💡 提示：
+                <br />
+                - 增加延迟可看清加载态
+                <br />- 开启失败模式可测试重试功能
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      // ============================================
+      // 主应用
+      // ============================================
+      function App() {
+        const [activeView, setActiveView] = useState("header");
+
+        return (
+          <NotificationProvider>
+            <div className="min-h-screen bg-gray-2">
+              {/* 头部导航 */}
+              <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stroke bg-white px-4 py-5 shadow-1">
+                <div className="flex items-center gap-4">
+                  <h1 className="text-xl font-bold text-dark">通知系统验证</h1>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setActiveView("header")}
+                      className={cn(
+                        "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                        activeView === "header"
+                          ? "bg-primary text-white"
+                          : "bg-gray-2 text-dark hover:bg-gray-3",
+                      )}
+                    >
+                      头部下拉
+                    </button>
+                    <button
+                      onClick={() => setActiveView("page")}
+                      className={cn(
+                        "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                        activeView === "page"
+                          ? "bg-primary text-white"
+                          : "bg-gray-2 text-dark hover:bg-gray-3",
+                      )}
+                    >
+                      通知中心
+                    </button>
+                    <button
+                      onClick={() => setActiveView("both")}
+                      className={cn(
+                        "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                        activeView === "both"
+                          ? "bg-primary text-white"
+                          : "bg-gray-2 text-dark hover:bg-gray-3",
+                      )}
+                    >
+                      对比视图 (测试联动)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <NotificationDropdown
+                    onOpenNotifications={() => setActiveView("both")}
+                  />
+                </div>
+              </header>
+
+              {/* 主内容区 */}
+              <main className="p-4 md:p-6 2xl:p-10">
+                {activeView === "header" && (
+                  <div className="py-12 text-center">
+                    <h2 className="mb-4 text-2xl font-bold text-dark">
+                      头部通知下拉测试
+                    </h2>
+                    <p className="mb-8 text-dark-5">
+                      点击右上角的铃铛图标查看通知下拉
+                    </p>
+                    <div className="mx-auto max-w-lg rounded-lg bg-white p-8 shadow-1">
+                      <h3 className="mb-4 font-semibold text-dark">
+                        测试要点：
+                      </h3>
+                      <ul className="space-y-2 text-left text-dark-5">
+                        <li>✅ 加载状态（骨架屏）</li>
+                        <li>✅ 未读/已读状态区分</li>
+                        <li>✅ 标记已读功能</li>
+                        <li>✅ 删除功能</li>
+                        <li>✅ 失败重试（用控制面板开启失败模式）</li>
+                        <li>✅ 空状态</li>
+                        <li>✅ 移动端操作按钮（调整浏览器宽度）</li>
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                {activeView === "page" && <NotificationsPage />}
+
+                {activeView === "both" && (
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <div>
+                      <h3 className="mb-4 text-center text-lg font-semibold text-dark">
+                        头部下拉组件
+                      </h3>
+                      <div className="relative rounded-lg bg-white p-6 shadow-1">
+                        <div className="mb-4 text-center text-dark-5">
+                          （从右上角铃铛图标打开下拉）
+                        </div>
+                        <div className="min-h-[400px] rounded-lg border-2 border-dashed border-stroke p-4">
+                          <p className="py-8 text-center text-gray-4">
+                            点击右上角的铃铛图标
+                            <br />
+                            打开通知下拉组件
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="mb-4 text-center text-lg font-semibold text-dark">
+                        通知中心页面
+                      </h3>
+                      <div className="rounded-lg bg-white p-6 shadow-1">
+                        <div className="origin-top scale-75 transform">
+                          <NotificationsPage />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-2">
+                      <div className="rounded-lg border-2 border-primary/30 bg-primary/10 p-4">
+                        <h3 className="mb-2 font-bold text-primary">
+                          🔗 联动测试说明
+                        </h3>
+                        <p className="text-dark-5">
+                          在此视图下，你可以测试
+                          <strong className="text-dark">头部下拉</strong>和
+                          <strong className="text-dark">通知中心页面</strong>
+                          的状态同步。
+                          <br />
+                          <br />
+                          <strong>测试方法：</strong>
+                          <br />
+                          1. 打开右上角的通知下拉
+                          <br />
+                          2. 在下拉中标记一条通知为已读
+                          <br />
+                          3. 观察下方的通知中心页面是否同步更新
+                          <br />
+                          4. 反之亦然：在通知中心操作，观察下拉的未读数量变化
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </main>
+
+              {/* 测试控制面板 */}
+              <TestControls />
+            </div>
+          </NotificationProvider>
+        );
+      }
+
+      // 渲染
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
