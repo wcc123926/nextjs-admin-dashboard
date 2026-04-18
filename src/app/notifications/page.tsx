@@ -3,6 +3,7 @@
 import Breadcrumb from "@/components/Breadcrumbs/Breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNotificationContext } from "@/contexts/notification-context";
+import { Notification } from "@/types/notification";
 import { formatMessageTime } from "@/lib/format-message-time";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -203,7 +204,7 @@ export default function NotificationsPage() {
 }
 
 interface NotificationItemProps {
-  notification: any;
+  notification: Notification;
   onMarkAsRead: () => void;
   onDelete: () => void;
 }
